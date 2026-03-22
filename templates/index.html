@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kill Spotifry</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0a0a0f;
+            --surface: #13131a;
+            --surface2: #1c1c28;
+            --border: #2a2a3d;
+            --accent: #1db954;
+            --accent2: #158a3e;
+            --purple: #7c3aed;
+            --blue: #2563eb;
+            --red: #dc2626;
+            --yellow: #d97706;
+            --text: #e8e8f0;
+            --muted: #6b6b8a;
+            --radius: 12px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem 4rem;
+        }
+
+        /* ── HEADER ── */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .god{
+            font-size: 20px;
+            color: white;
+            border-radius: 10px;
+            border-color: #25e668;
+            margin: 15px 0;
+            text-align: center;
+        }
+        .logo {
+            font-size: 2.4rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--accent), #4ade80);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-top: 4px;
+            letter-spacing: 0.05em;
+        }
+
+        /* ── MAIN CARD ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.75rem;
+            width: 100%;
+            max-width: 680px;
+        }
+
+        /* ── TABS ── */
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 8px;
+            padding: 10px 4px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all .18s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tab .icon {
+            font-size: 1.1rem;
+        }
+
+        .tab:hover {
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        .tab.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #000;
+            font-weight: 700;
+        }
+
+        /* ── INPUT AREA ── */
+        .input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-group input {
+            flex: 1;
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 11px 14px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color .18s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--accent);
+        }
+
+        .input-group input::placeholder {
+            color: var(--muted);
+        }
+
+        /* ── BUTTONS ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 11px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.875rem;
+            cursor: pointer;
+            border: none;
+            transition: all .18s;
+            text-decoration: none;
+        }
+
+        .btn-green {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .btn-green:hover {
+            background: #25e668;
+        }
+
+        .btn-purple {
+            background: var(--purple);
+            color: #fff;
+        }
+
+        .btn-purple:hover {
+            background: #6d28d9;
+        }
+
+        .btn-blue {
+            background: var(--blue);
+            color: #fff;
+        }
+
+        .btn-blue:hover {
+            background: #1d4ed8;
+        }
+
+        .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .btn-full {
+            width: 100%;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        /* ── SONG LIST ── */
+        #songList {
+            margin-top: 1.25rem;
+            display: none;
+        }
+
+        .list-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .list-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: var(--muted);
+        }
+
+        .badge {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .songs-scroll {
+            max-height: 240px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface2);
+        }
+
+        .songs-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .songs-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .songs-scroll::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        .song-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.875rem;
+            transition: background .12s;
+        }
+
+        .song-item:last-child {
+            border-bottom: none;
+        }
+
+        .song-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .song-num {
+            color: var(--muted);
+            font-size: 0.75rem;
+            min-width: 22px;
+            text-align: right;
+        }
+
+        .song-cover {
+            width: 34px;
+            height: 34px;
+            border-radius: 4px;
+            object-fit: cover;
+            background: var(--border);
+            flex-shrink: 0;
+        }
+
+        .song-cover-placeholder {
+            width: 34px;
+            height: 34px;
+            border-radius: 4px;
+            background: var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .song-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .song-title {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .song-artist {
+            color: var(--muted);
+            font-size: 0.78rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .song-status {
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        /* ── PROGRESS ── */
+        #progressSection {
+            display: none;
+            margin-top: 1.5rem;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+            color: var(--muted);
+        }
+
+        .progress-bar-wrap {
+            background: var(--surface2);
+            border-radius: 6px;
+            height: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), #4ade80);
+            border-radius: 6px;
+            transition: width .4s ease;
+        }
+
+        .current-song {
+            margin-top: 10px;
+            font-size: 0.82rem;
+            color: var(--muted);
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .current-song span {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* ── DONE BANNER ── */
+        #doneBanner {
+            display: none;
+            margin-top: 1.5rem;
+            background: linear-gradient(135deg, #052e16, #14532d);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .done-emoji {
+            font-size: 2.5rem;
+        }
+
+        .done-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin: 6px 0 4px;
+        }
+
+        .done-sub {
+            color: var(--muted);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ── ERROR ── */
+        .error-box {
+            background: #1c0a0a;
+            border: 1px solid #7f1d1d;
+            border-radius: 8px;
+            color: #fca5a5;
+            padding: 12px 16px;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        /* ── SPINNER ── */
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(0, 0, 0, 0.3);
+            border-top-color: #000;
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            margin-top: 2.5rem;
+            color: var(--muted);
+            font-size: 0.78rem;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .tabs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .logo {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">--DOWNLOADER SPOTIFRY--</div>
+        <div class="tagline">Descarga música de Spotify</div>
+    </header>
+
+    <div class="card">
+
+        <!-- TABS -->
+        <div class="god">--Elige la opcion que prefieras--</div>
+
+        <div class="tabs">
+
+            <button class="tab active" data-tipo="playlist">
+                <span class="icon">🎧</span>Playlist
+            </button>
+            <button class="tab" data-tipo="album">
+                <span class="icon">💿</span>Álbum
+            </button>
+            <button class="tab" data-tipo="track">
+                <span class="icon">🎵</span>Canción
+            </button>
+            <button class="tab" data-tipo="search">
+                <span class="icon">🔍</span>Buscar
+            </button>
+        </div>
+
+        <!-- INPUT -->
+        <div class="input-group">
+            <input id="mainInput" type="text" placeholder="Pega el link de Spotify aquí..." autocomplete="off"
+                spellcheck="false" />
+            <button class="btn btn-green" id="fetchBtn" onclick="fetchSongs()">
+                Buscar
+            </button>
+        </div>
+
+        <!-- ERROR -->
+        <div class="error-box" id="errorBox"></div>
+
+        <!-- SONG LIST -->
+        <div id="songList">
+            <div class="list-header">
+                <span class="list-title">Canciones encontradas</span>
+                <span class="badge" id="totalBadge">0</span>
+            </div>
+            <div class="songs-scroll" id="songsContainer"></div>
+            <button class="btn btn-purple btn-full" id="downloadBtn" onclick="startDownload()">
+                ⬇ Descargar todo como ZIP
+            </button>
+        </div>
+
+        <!-- PROGRESS -->
+        <div id="progressSection">
+            <div class="progress-label">
+                <span id="progText">Preparando...</span>
+                <span id="progPct">0%</span>
+            </div>
+            <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" id="progFill"></div>
+            </div>
+            <div class="current-song" id="currentSong">Iniciando descarga...</div>
+        </div>
+
+        <!-- DONE -->
+        <div id="doneBanner">
+            <div class="done-emoji">🎉</div>
+            <div class="done-title">¡Descarga completa!</div>
+            <div class="done-sub" id="doneCount"></div>
+            <a class="btn btn-green" id="zipLink" href="#" download="music.zip">
+                ⬇ Descargar ZIP
+            </a>
+            <button class="btn btn-blue" style="margin-left:8px;" onclick="reset()">
+                Nueva búsqueda
+            </button>
+        </div>
+
+    </div>
+
+    <footer>
+        more info: @killer_ig
+    </footer>
+
+    <script>
+        // ── Estado ──────────────────────────────────────────────────────────────
+        let currentTipo = "playlist";
+        let currentSongs = [];
+        let currentJobId = null;
+
+        // ── Tabs ────────────────────────────────────────────────────────────────
+        document.querySelectorAll(".tab").forEach(tab => {
+            tab.addEventListener("click", () => {
+                document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+                tab.classList.add("active");
+                currentTipo = tab.dataset.tipo;
+                const inp = document.getElementById("mainInput");
+                if (currentTipo === "search") {
+                    inp.placeholder = "Ej: Bad Bunny Tití Me Preguntó";
+                } else if (currentTipo === "playlist") {
+                    inp.placeholder = "https://open.spotify.com/playlist/...";
+                } else if (currentTipo === "album") {
+                    inp.placeholder = "https://open.spotify.com/album/...";
+                } else {
+                    inp.placeholder = "https://open.spotify.com/track/...";
+                }
+            });
+        });
+
+        // Enter en input
+        document.getElementById("mainInput").addEventListener("keydown", e => {
+            if (e.key === "Enter") fetchSongs();
+        });
+
+        // ── Fetch ────────────────────────────────────────────────────────────────
+        async function fetchSongs() {
+            const input = document.getElementById("mainInput").value.trim();
+            if (!input) return;
+
+            setError("");
+            document.getElementById("songList").style.display = "none";
+            document.getElementById("progressSection").style.display = "none";
+            document.getElementById("doneBanner").style.display = "none";
+
+            const btn = document.getElementById("fetchBtn");
+            btn.innerHTML = '<span class="spinner"></span> Buscando...';
+            btn.disabled = true;
+
+            try {
+                const body = { tipo: currentTipo };
+                if (currentTipo === "search") body.query = input;
+                else body.url = input;
+
+                const res = await fetch("/api/fetch", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+
+                if (!res.ok) { setError(data.error || "Error desconocido"); return; }
+
+                currentSongs = data.songs;
+                renderSongs(data.songs);
+            } catch (e) {
+                setError("Error de conexión: " + e.message);
+            } finally {
+                btn.innerHTML = "Buscar";
+                btn.disabled = false;
+            }
+        }
+
+        // ── Render lista ─────────────────────────────────────────────────────────
+        function renderSongs(songs) {
+            const container = document.getElementById("songsContainer");
+            container.innerHTML = "";
+            document.getElementById("totalBadge").textContent = songs.length;
+
+            songs.forEach((s, i) => {
+                const div = document.createElement("div");
+                div.className = "song-item";
+                div.dataset.idx = i;
+
+                const cover = s.imagen
+                    ? `<img class="song-cover" src="${s.imagen}" onerror="this.style.display='none';this.nextSibling.style.display='flex'" /><div class="song-cover-placeholder" style="display:none">🎵</div>`
+                    : `<div class="song-cover-placeholder">🎵</div>`;
+
+                div.innerHTML = `
+        <span class="song-num">${i + 1}</span>
+        ${cover}
+        <div class="song-info">
+          <div class="song-title">${esc(s.titulo || s.query)}</div>
+          <div class="song-artist">${esc(s.artista || "—")}</div>
+        </div>
+        <span class="song-status" id="status-${i}">⏳</span>
+      `;
+                container.appendChild(div);
+            });
+
+            document.getElementById("songList").style.display = "block";
+        }
+
+        // ── Start download ───────────────────────────────────────────────────────
+        async function startDownload() {
+            if (!currentSongs.length) return;
+
+            document.getElementById("downloadBtn").disabled = true;
+            document.getElementById("progressSection").style.display = "block";
+
+            const res = await fetch("/api/start", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ songs: currentSongs })
+            });
+            const data = await res.json();
+            if (!res.ok) { setError(data.error); return; }
+
+            currentJobId = data.job_id;
+            listenStream(data.job_id);
+        }
+
+        // ── SSE stream ───────────────────────────────────────────────────────────
+        let songIndex = 0;
+        function listenStream(job_id) {
+            songIndex = 0;
+            const es = new EventSource(`/api/stream/${job_id}`);
+
+            es.addEventListener("progress", e => {
+                const d = JSON.parse(e.data);
+                document.getElementById("progText").textContent = `${d.i} / ${d.total}`;
+                document.getElementById("progPct").textContent = `${d.pct}%`;
+                document.getElementById("progFill").style.width = `${d.pct}%`;
+                document.getElementById("currentSong").innerHTML =
+                    `Descargando: <span>${esc(d.song)}</span>`;
+                // Marcar anterior como processing
+                if (d.i > 1) setSongStatus(d.i - 2, "⏳");
+            });
+
+            es.addEventListener("song_ok", e => {
+                const d = JSON.parse(e.data);
+                // Buscar el índice por nombre
+                const idx = currentSongs.findIndex(s => s.query === d.song);
+                if (idx >= 0) setSongStatus(idx, d.cover ? "✅" : "🎵");
+            });
+
+            es.addEventListener("song_err", e => {
+                const d = JSON.parse(e.data);
+                const idx = currentSongs.findIndex(s => s.query === d.song);
+                if (idx >= 0) setSongStatus(idx, "❌");
+            });
+
+            es.addEventListener("done", e => {
+                es.close();
+                const d = JSON.parse(e.data);
+                document.getElementById("progressSection").style.display = "none";
+                document.getElementById("doneBanner").style.display = "block";
+                document.getElementById("doneCount").textContent =
+                    `${d.count} canción${d.count !== 1 ? "es" : ""} descargada${d.count !== 1 ? "s" : ""}`;
+                document.getElementById("zipLink").href = `/api/zip/${d.job_id}`;
+            });
+
+            es.onerror = () => {
+                es.close();
+                setError("Se perdió la conexión con el servidor. Intenta de nuevo.");
+            };
+        }
+
+        // ── Helpers ──────────────────────────────────────────────────────────────
+        function setSongStatus(idx, icon) {
+            const el = document.getElementById(`status-${idx}`);
+            if (el) el.textContent = icon;
+        }
+
+        function setError(msg) {
+            const box = document.getElementById("errorBox");
+            box.textContent = msg ? ("⚠ " + msg) : "";
+            box.style.display = msg ? "block" : "none";
+        }
+
+        function esc(s) {
+            return String(s)
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function reset() {
+            currentSongs = [];
+            currentJobId = null;
+            document.getElementById("mainInput").value = "";
+            document.getElementById("songList").style.display = "none";
+            document.getElementById("progressSection").style.display = "none";
+            document.getElementById("doneBanner").style.display = "none";
+            document.getElementById("downloadBtn").disabled = false;
+            setError("");
+        }
+    </script>
+</body>
+
+</html>
